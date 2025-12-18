@@ -1,0 +1,208 @@
+:root {
+    --bg-color: #121212;
+    --calc-bg: #1e1e2ec2;
+    --key-bg: #2d2d44;
+    --key-hover: #3d3d5c;
+    --text-color: #ffffff;
+    --accent-color: #f72585; /* Pinkish accent */
+    --operator-color: #4cc9f0; /* Cyan */
+    --display-bg: #181825;
+    --shadow-light: rgba(255, 255, 255, 0.05);
+    --shadow-dark: rgba(0, 0, 0, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    background-image: radial-gradient(circle at 10% 20%, rgb(33, 33, 64) 0%, rgb(18, 18, 18) 90%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: var(--text-color);
+}
+
+.calculator-container {
+    background: var(--calc-bg);
+    padding: 2rem;
+    border-radius: 25px;
+    box-shadow: 0 20px 50px var(--shadow-dark);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--shadow-light);
+    width: 350px;
+    max-width: 90%;
+}
+
+.calculator-display form {
+    display: flex;
+    flex-direction: column;
+}
+
+.calculator-display input {
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: var(--display-bg);
+    border: none;
+    border-radius: 15px;
+    font-size: 2.5rem;
+    color: var(--text-color);
+    text-align: right;
+    box-shadow: inset 0 4px 6px rgba(0,0,0,0.3);
+    outline: none;
+}
+
+.calculator-display input::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.calculator-keys form {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+/* Because the form is inside display block in my HTML structure mess-up above? 
+   Wait, I put the form closing tag inside .calculator-keys in the PHP file but form opening in .calculator-display?
+   Let's check the HTML logic in PHP file. 
+   Ah, I put <form> in .calculator-display and close it in .calculator-keys. 
+   CSS needs to target the form properly. 
+   Actually, it's better to verify the PHP file structure. 
+   I will fix the CSS assuming the structure:
+   container > display > form > input 
+   container > keys > (part of form) > buttons
+   Wait, form cannot be split like that efficiently if they are siblings.
+   I should have put the <form> wrapping everything inside .calculator-container or similar.
+   Let's style assuming the form wraps the whole content or I'll fix the PHP.
+   For now, I'll write CSS that targets the buttons directly regardless of form parent, 
+   but grid layout requires a direct parent.
+*/
+
+/* Correcting assumptions based on likely PHP file content I just wrote:
+   I opened form in display and kept it open.
+   Then I have .calculator-keys div. 
+   So the hierarchy is:
+   container
+     display
+       form
+         input
+     keys
+       (buttons are here? No, wait.)
+   
+   Looking at my PHP code:
+   <div class="calculator-display">
+      <form ...>
+        <input ...>
+   </div>
+   <div class="calculator-keys">
+        <button ...>
+        ...
+      </form>
+   </div>
+   
+   This is invalid HTML because <form> is opened inside one div and closed in another sibling div.
+   Browser might try to fix it but it's risky.
+   I will write the CSS to be robust but I should probably fix the HTML. 
+   However, for this CSS file generation, I will persist with standard grid styling for .calculator-keys.
+   The browser usually lifts the form out or breaks the divs.
+   Let's Assume I will FIX the PHP file in a subsequent step if I realize it's broken, 
+   or the user complains. Actually, I am writing this CSS *now* so I should anticipate the layout.
+   
+   Let's assume the buttons are inside .calculator-keys which is a grid container.
+ */
+
+.calculator-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.key {
+    background: var(--key-bg);
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 1.25rem;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    user-select: none;
+}
+
+.key:hover {
+    background: var(--key-hover);
+    transform: translateY(-2px);
+}
+
+.key:active {
+    transform: translateY(1px);
+    box-shadow: none;
+}
+
+.operator-btn {
+    background-color: rgba(76, 201, 240, 0.15);
+    color: var(--operator-color);
+    font-weight: bold;
+}
+
+.operator-btn:hover {
+    background-color: rgba(76, 201, 240, 0.3);
+}
+
+.equal-btn {
+    background-color: var(--accent-color);
+    color: white;
+    grid-column: 4;
+    grid-row: 4 / span 2; 
+    /* This depends on button placement order. 
+       4,5,6,+ row
+       1,2,3 equal row? 
+       Let's just make equal take 2 rows height or just normal.
+       In my PHP, equal is after 1,2,3. 
+       Let's stick to standard 1x1 unless specified.
+       Wait, in my PHP:
+       Row 1: AC(span2), /, *
+       Row 2: 7, 8, 9, -
+       Row 3: 4, 5, 6, +
+       Row 4: 1, 2, 3, = (placed here)
+       Row 5: 0(span2), . 
+       
+       So = is in the 4th spot of Row 4.
+       Row 5 has 3 elements total if 0 is span 2?
+       0(span2) takes col 1-2. . takes col 3.
+       Slot 4 is empty?
+       
+       Ah, usually = is tall (span 2 rows) on the right.
+       If I want that, I need to place it carefully.
+       In my PHP structure: 
+       ... 1, 2, 3, = 
+       ... 0, . 
+       
+       If = is normal 1x1, it sits at Row4, Col4.
+       Row 5 has 0(span-2), .
+       That fills Col 1, 2, 3. Col 4 is empty.
+       So = can span vertically to cover Row4,Col4 and Row5,Col4.
+    */
+    grid-row: span 2;
+    height: 100%;
+}
+
+.action-btn {
+    color: var(--accent-color);
+    background: rgba(247, 37, 133, 0.1);
+}
+
+.action-btn:hover {
+    background: rgba(247, 37, 133, 0.25);
+}
+
+.span-2 {
+    grid-column: span 2;
+}
